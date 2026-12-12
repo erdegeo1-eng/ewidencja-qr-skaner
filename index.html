@@ -112,10 +112,18 @@
       });
     }
 
-    function przekazKod(kod) {
-      // W następnym kroku podłączymy adres aplikacji Google Apps Script.
-      document.getElementById("status").textContent =
-        "Odczytany kod QR: " + kod;
+    
+function przekazKod(kod) {
+  const adresAplikacji =
+    "https://script.google.com/macros/s/AKfycbyHYKG-Ig2OrTcLvleMoJBVz_WTais_La3WGzFfZVxEQ-WNmC-PEYxTGCiyjrVNIgce/exec";
+
+  document.getElementById("status").textContent =
+    "Otwieram kartę sprzętu...";
+
+  window.location.href =
+    adresAplikacji + "?kod=" + encodeURIComponent(kod);
+}
+
     }
   </script>
 
