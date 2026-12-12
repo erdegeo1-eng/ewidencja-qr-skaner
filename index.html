@@ -1,1 +1,124 @@
 
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skaner QR – Ewidencja sprzętu</title>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f3f5;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .karta {
+      max-width: 450px;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px #0002;
+    }
+
+    h1 {
+      font-size: 23px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 15px;
+      border: 0;
+      border-radius: 8px;
+      background: #1769aa;
+      color: white;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    #reader {
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    #status {
+      margin-top: 15px;
+      color: #444;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="karta">
+    <h1>EWIDENCJA SPRZĘTU</h1>
+    <p>Skieruj aparat na kod QR sprzętu.</p>
+
+    <div id="reader"></div>
+
+    <p id="status">Skaner jest gotowy.</p>
+
+    <button onclick="uruchomSkaner()">
+      URUCHOM APARAT
+    </button>
+  </div>
+
+  <script>
+    let skaner = null;
+    let odczytano = false;
+
+    function uruchomSkaner() {
+      odczytano = false;
+
+      if (skaner !== null) {
+        skaner.clear();
+      }
+
+      skaner = new Html5Qrcode("reader");
+
+      document.getElementById("status").textContent =
+        "Uruchamiam aparat...";
+
+      skaner.start(
+        { facingMode: "environment" },
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 250 }
+        },
+        function(kod) {
+          if (odczytano) return;
+
+          odczytano = true;
+
+          document.getElementById("status").textContent =
+            "Odczytano kod: " + kod;
+
+          skaner.stop().then(function() {
+            przekazKod(kod);
+          });
+        },
+        function() {
+          // Brak odczytu – skaner nadal pracuje.
+        }
+      ).catch(function(error) {
+        document.getElementById("status").textContent =
+          "Nie udało się uruchomić aparatu: " + error;
+      });
+    }
+
+    function przekazKod(kod) {
+      // W następnym kroku podłączymy adres aplikacji Google Apps Script.
+      document.getElementById("status").textContent =
+        "Odczytany kod QR: " + kod;
+    }
+  </script>
+
+</body>
+</html>
+
